@@ -421,6 +421,7 @@ Use `ai-sync migrate` to move from v1 to v2 format.
 | `settings.json` | Permissions, hooks, effort level (paths auto-rewritten) |
 | `commands/` | Custom slash commands |
 | `agents/` | Agent definitions |
+| `skills/` | Your own skills (account-managed ones are excluded, see below) |
 | `hooks/` | Hook scripts |
 | `get-shit-done/` | GSD framework |
 | `package.json` | Dependencies |
@@ -455,7 +456,7 @@ Use `ai-sync migrate` to move from v1 to v2 format.
 
 ### Claude Code — Excluded (machine-local — ~1.6GB)
 
-`projects/`, `history.jsonl`, `debug/`, `telemetry/`, `session-env/`, `shell-snapshots/`, `statsig/`, `file-history/`, `todos/`, `plans/`, `paste-cache/`, `ide/`, `cache/`, `backups/`, `downloads/`, `tasks/`, `plugins/install-counts-cache.json`
+`projects/`, `history.jsonl`, `debug/`, `telemetry/`, `session-env/`, `shell-snapshots/`, `statsig/`, `file-history/`, `todos/`, `plans/`, `paste-cache/`, `ide/`, `cache/`, `backups/`, `downloads/`, `tasks/`, `plugins/install-counts-cache.json`, `skills/synced/`, `skills/.trash/`
 
 These are session data, caches, and logs that regenerate automatically and would cause constant merge conflicts.
 

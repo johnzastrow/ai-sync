@@ -10,6 +10,7 @@ import {
 	isFragmentCapable,
 	OpenCodeEnvironment,
 } from "../../src/core/environment.js";
+import { PLUGIN_IGNORE_PATTERNS } from "../../src/core/manifest.js";
 
 describe("environment", () => {
 	describe("ClaudeEnvironment", () => {
@@ -68,6 +69,12 @@ describe("environment", () => {
 			expect(claude.getIgnorePatterns()).toContain("plugins/install-counts-cache.json");
 			expect(claude.getIgnorePatterns()).toContain("plugins/cache/");
 			expect(claude.getIgnorePatterns()).toContain("plugins/data/");
+		});
+
+		it("ignores account-managed skills, matching the v1 flat-mode defaults", () => {
+			expect(claude.getIgnorePatterns()).toContain("skills/synced/");
+			expect(claude.getIgnorePatterns()).toContain("skills/.trash/");
+			expect(claude.getIgnorePatterns()).toEqual(PLUGIN_IGNORE_PATTERNS);
 		});
 
 		it("path rewrite targets include settings.json", () => {

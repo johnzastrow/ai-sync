@@ -1,6 +1,7 @@
 import * as os from "node:os";
 import * as path from "node:path";
 import { getCodexConfigDir } from "../platform/paths.js";
+import { PLUGIN_IGNORE_PATTERNS } from "./manifest.js";
 
 /**
  * Represents an AI tool environment (e.g., Claude Code, OpenCode) whose
@@ -74,9 +75,9 @@ export class ClaudeEnvironment implements Environment, FragmentCapable {
 	}
 
 	getIgnorePatterns(): readonly string[] {
-		// plugins/cache/ and plugins/data/ are machine-local and reconstructable;
-		// excluding them keeps cross-machine sync to actual config. See manifest.ts.
-		return ["plugins/install-counts-cache.json", "plugins/cache/", "plugins/data/"];
+		// Shared with the v1 flat-mode default so the two lists cannot drift apart.
+		// See manifest.ts for why each path is excluded.
+		return PLUGIN_IGNORE_PATTERNS;
 	}
 
 	getPathRewriteTargets(): string[] {

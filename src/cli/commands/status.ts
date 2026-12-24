@@ -5,7 +5,7 @@ import type { Command } from "commander";
 import pc from "picocolors";
 import { classifyDrift, type DriftReport } from "../../core/drift.js";
 import { getEnabledEnvironmentInstances } from "../../core/env-config.js";
-import type { Environment } from "../../core/environment.js";
+import { ClaudeEnvironment, type Environment } from "../../core/environment.js";
 import { createAdapter } from "../../core/merge/adapters/index.js";
 import { loadMergeConfig } from "../../core/merge/config.js";
 import { buildSummaryPrompt, type SummaryDiffData } from "../../core/merge/prompts.js";
@@ -111,28 +111,9 @@ export async function handleStatusDrift(options: StatusOptions): Promise<DriftRe
  * stays scoped to the directory the operator named.
  */
 function makeSyntheticClaudeEnv(claudeDir: string): Environment {
-	return {
-		id: "claude",
-		displayName: "Claude Code",
-		getConfigDir: () => claudeDir,
-		getSyncTargets: () => [
-			"settings.json",
-			"CLAUDE.md",
-			"agents/",
-			"commands/",
-			"hooks/",
-			"get-shit-done/",
-			"package.json",
-			"gsd-file-manifest.json",
-			"skills/",
-			"rules/",
-			"keybindings.json",
-		],
-		getPluginSyncPatterns: () => [],
-		getIgnorePatterns: () => [],
-		getPathRewriteTargets: () => ["settings.json"],
-		getSkillsSubdir: () => "commands",
-	};
+	// Only the config dir differs: reuse the real targets and ignore list so the
+	// headline counts cover the same files that push and pull act on.
+	return Object.assign(new ClaudeEnvironment(), { getConfigDir: () => claudeDir });
 }
 
 /**
