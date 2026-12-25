@@ -19,17 +19,17 @@
 	"dependencies": {
 		"commander": "^14.0.2",
 		"picocolors": "^1.1.1",
-		"simple-git": "^3.32.3",
+		"simple-git": "^4.3.0",
 		"yaml": "^2.9.0",
 		"zod": "^4.3.6"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.0.0",
 		"@types/node": "^22.0.0",
-		"@vitest/coverage-v8": "^4.1.4",
+		"@vitest/coverage-v8": "^4.1.12",
 		"memfs": "^4.0.0",
 		"tsup": "^8.5.0",
 		"typescript": "~5.9.3",
-		"vitest": "^4.0.18"
+		"vitest": "^4.1.12"
 	}
 }
