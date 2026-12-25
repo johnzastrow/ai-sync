@@ -8,6 +8,23 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). S
 
 ## [Unreleased]
 
+### Changed
+
+- **Stopped syncing `skills/synced/` and `skills/.trash/`.** Claude maintains these
+  itself on each machine (skills from the signed-in account, and copies it has retired),
+  so syncing them duplicated that work and filled `status` with hundreds of files. Your
+  own skills elsewhere under `skills/` still sync. Copies already committed to a sync
+  repo are no longer read or written. **Update ai-sync on every machine before deleting
+  them from the sync repo:** on 0.3.0 and earlier, `pull` deletes the matching unmodified
+  local files.
+
+### Fixed
+
+- Ignore patterns ending in `/` now exclude everything under that directory. They were
+  compared as exact file names, so they had no effect on nested files.
+- `status` headline counts now cover the same files as push and pull. They were computed
+  without the ignore list and left out the synced plugin files.
+
 ## [0.3.0] - 2026-10-27
 
 First changelog entry. Covers the 60 commits since the `v0.2.3.1` tag (2026-03-21),

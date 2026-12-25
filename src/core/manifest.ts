@@ -30,8 +30,10 @@ export const PLUGIN_SYNC_PATTERNS: readonly string[] = [
 ] as const;
 
 /**
- * Plugin-specific paths to explicitly exclude from sync.
- * These take priority over PLUGIN_SYNC_PATTERNS.
+ * Paths to explicitly exclude from sync, for plugins and account-managed skills.
+ * These take priority over both DEFAULT_SYNC_TARGETS and PLUGIN_SYNC_PATTERNS.
+ *
+ * Files are matched exactly. Directories (ending with /) match any file nested underneath.
  *
  * plugins/cache/ and plugins/data/ are deliberately NOT synced: they are
  * machine-local, reconstructable plugin payloads plus churny bookkeeping
@@ -44,11 +46,18 @@ export const PLUGIN_SYNC_PATTERNS: readonly string[] = [
  * refreshes on its own schedule, so copies on different machines drift and
  * every pull turned into hundreds of meaningless conflicts. Each machine
  * re-clones it from known_marketplaces.json.
+ *
+ * skills/synced/ and skills/.trash/ sit inside the synced skills/ target but are
+ * not user-authored: Claude maintains them itself on each machine (skills from the
+ * signed-in account, and copies it has retired). Syncing them duplicates that work
+ * and buries real drift under hundreds of files.
  */
 export const PLUGIN_IGNORE_PATTERNS: readonly string[] = [
 	"plugins/install-counts-cache.json",
 	"plugins/cache/",
 	"plugins/data/",
+	"skills/synced/",
+	"skills/.trash/",
 ] as const;
 
 /**
@@ -117,7 +126,12 @@ export function isPathAllowed(
 
 	// Check ignore patterns first (these always win)
 	for (const pattern of ignores) {
-		if (rel === pattern) {
+		if (pattern.endsWith("/")) {
+			// Directory pattern: ignore any file nested under it
+			if (rel.startsWith(pattern)) {
+				return false;
+			}
+		} else if (rel === pattern) {
 			return false;
 		}
 	}

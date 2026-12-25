@@ -62,6 +62,11 @@ describe("manifest", () => {
 			expect(PLUGIN_IGNORE_PATTERNS).toContain("plugins/cache/");
 			expect(PLUGIN_IGNORE_PATTERNS).toContain("plugins/data/");
 		});
+
+		it("ignores the account-managed skill dirs", () => {
+			expect(PLUGIN_IGNORE_PATTERNS).toContain("skills/synced/");
+			expect(PLUGIN_IGNORE_PATTERNS).toContain("skills/.trash/");
+		});
 	});
 
 	describe("isPathAllowed", () => {
@@ -131,6 +136,29 @@ describe("manifest", () => {
 			expect(isPathAllowed("plugins/data/superpowers-claude-plugins-official/state.json")).toBe(
 				false,
 			);
+		});
+
+		it("rejects account-managed skills even though skills/ is a sync target", () => {
+			expect(isPathAllowed("skills/synced/account-id/pdf/SKILL.md")).toBe(false);
+			expect(isPathAllowed("skills/.trash/old-skill/SKILL.md")).toBe(false);
+			expect(isPathAllowed("skills\\synced\\account-id\\pdf\\SKILL.md")).toBe(false);
+		});
+
+		it("still allows user skills whose names resemble the ignored dirs", () => {
+			expect(isPathAllowed("skills/synced-notes/SKILL.md")).toBe(true);
+			expect(isPathAllowed("skills/my-skill/synced/data.md")).toBe(true);
+			expect(isPathAllowed("skills/trash/SKILL.md")).toBe(true);
+		});
+
+		it("applies directory ignore patterns to nested files, over sync and plugin patterns", () => {
+			expect(isPathAllowed("a/b/c/deep.txt", ["a/"], [], ["a/b/"])).toBe(false);
+			expect(isPathAllowed("p/cache/x.json", [], ["p/"], ["p/cache/"])).toBe(false);
+			expect(isPathAllowed("a/other.txt", ["a/"], [], ["a/b/"])).toBe(true);
+		});
+
+		it("keeps file ignore patterns exact", () => {
+			expect(isPathAllowed("a/skip.json", ["a/"], [], ["a/skip.json"])).toBe(false);
+			expect(isPathAllowed("a/skip.json.bak", ["a/"], [], ["a/skip.json"])).toBe(true);
 		});
 
 		it("rejects unknown directories", () => {
