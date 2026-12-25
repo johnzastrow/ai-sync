@@ -65,7 +65,6 @@ describe("git/repo", () => {
 			await addFiles(tmpDir, [testFile]);
 
 			// Verify file is staged by checking git status
-			const simpleGit = (await import("simple-git")).default;
 			const git = simpleGit(tmpDir);
 			const status = await git.status();
 			expect(status.staged).toContain(testFile);
@@ -150,7 +149,6 @@ describe("git/repo", () => {
 			await addFiles(tmpDir, [testFile]);
 			await commitFiles(tmpDir, "test commit message");
 
-			const simpleGit = (await import("simple-git")).default;
 			const git = simpleGit(tmpDir);
 			const log = await git.log();
 			expect(log.latest?.message).toBe("test commit message");
