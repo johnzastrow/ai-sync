@@ -25,6 +25,24 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). S
 - `status` headline counts now cover the same files as push and pull. They were computed
   without the ignore list and left out the synced plugin files.
 
+### Security
+
+- Upgraded `simple-git` from 3.x to 4.3.0. Releases up to 4.0.1 let git configuration
+  and option tricks run commands (GHSA-hffm-xvc3-vprc, GHSA-x6jw-m9v5-85vh,
+  GHSA-g4wm-2vf7-vfgr, GHSA-858h-whjf-mvg5, GHSA-v5rq-49vh-5v5c). ai-sync already used
+  the named `simpleGit` import that 4.x requires, so no product code changed.
+  **Behavior change:** simple-git 4.1+ removes `GIT_*` environment variables (and
+  `EDITOR`, `VISUAL`, `PAGER`, `SSH_ASKPASS`, `PREFIX`) from the git processes ai-sync
+  runs. Settings such as `GIT_SSH_COMMAND` or `GIT_ASKPASS` exported in your shell are
+  now ignored by ai-sync; put them in your git config instead (`core.sshCommand`,
+  `credential.helper`). Git config, including credential helpers, applies as before.
+  The test setup now gives git its identity and default branch through a sandboxed
+  `.gitconfig` instead of those environment variables.
+- Upgraded `vitest` and `@vitest/coverage-v8` to 4.1.12 (test-only; GHSA-82fw-gwwq-j7x9,
+  GHSA-qxg6-89mg-rqv8), and refreshed the lock file so `npm audit` reports no known
+  vulnerabilities (`zod`, `semver`, `nanoid`, `postcss`, `source-map-js`, `vite`,
+  `esbuild`).
+
 ## [0.3.0] - 2026-10-27
 
 First changelog entry. Covers the 60 commits since the `v0.2.3.1` tag (2026-03-21),

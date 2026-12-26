@@ -4,34 +4,6 @@ import * as path from "node:path";
 import { afterAll } from "vitest";
 
 /**
- * Global test setup: give git a deterministic author/committer identity.
- *
- * Several integration tests commit through the product code (init command,
- * commitFiles). CI runners have no global git `user.name` / `user.email`, so
- * those commits fail with "Author identity unknown" -- even though they pass
- * locally where a developer's global git config supplies one.
- *
- * We set the identity via env vars rather than `git config --global` so we
- * never mutate the real user's git configuration, and so every git child
- * process -- both execSync() and simple-git -- inherits it automatically.
- * The `??=` guards let a caller override the identity if they ever need to.
- */
-process.env.GIT_AUTHOR_NAME ??= "ai-sync test";
-process.env.GIT_AUTHOR_EMAIL ??= "test@ai-sync.invalid";
-process.env.GIT_COMMITTER_NAME ??= "ai-sync test";
-process.env.GIT_COMMITTER_EMAIL ??= "test@ai-sync.invalid";
-
-/**
- * Default new repos to `main` regardless of the runner's git version or config.
- *
- * Several fixtures `git init` a (bare) repo and then push/clone `main`. On a
- * runner that still defaults to `master`, the bare repo's HEAD points at an
- * unborn `master`, so a later clone-and-`push origin main` fails with
- * "src refspec main does not match any". Injecting init.defaultBranch via the
- * GIT_CONFIG_* env vars sets it globally for every git child process without
- * touching the user's real gitconfig, and fixes all such fixtures at once.
- */
-/**
  * Sandbox the home directory so no test can touch the developer's real config.
  *
  * Several code paths resolve config dirs from the environment rather than from
@@ -51,6 +23,8 @@ process.env.HOME = sandboxHome;
 process.env.USERPROFILE = sandboxHome;
 delete process.env.XDG_CONFIG_HOME;
 delete process.env.CODEX_HOME;
+// Make git's global config the sandbox file below, not one named by the caller.
+delete process.env.GIT_CONFIG_GLOBAL;
 
 // Fail closed: abort the run rather than risk the real home if redirection failed.
 if (os.homedir() !== sandboxHome || os.homedir() === realHome) {
@@ -59,12 +33,35 @@ if (os.homedir() !== sandboxHome || os.homedir() === realHome) {
 	);
 }
 
+/**
+ * Give git a deterministic identity and default branch through the sandbox's
+ * own global gitconfig.
+ *
+ * - Identity: several integration tests commit through the product code (init
+ *   command, commitFiles). CI runners have no global `user.name` /
+ *   `user.email`, so those commits fail with "Author identity unknown".
+ * - Default branch: several fixtures `git init` a (bare) repo and then
+ *   push/clone `main`. On a git that defaults to `master`, a later
+ *   `push origin main` fails with "src refspec main does not match any".
+ *
+ * This used to be done with GIT_AUTHOR_* / GIT_COMMITTER_* / GIT_CONFIG_* env
+ * vars. simple-git 4 no longer passes those through to the git processes it
+ * spawns, so they reached execSync() callers only. A file in the sandboxed
+ * HOME reaches every git process -- simple-git and execSync() alike -- and
+ * still never touches the developer's real git configuration.
+ */
+fs.writeFileSync(
+	path.join(sandboxHome, ".gitconfig"),
+	[
+		"[user]",
+		"\tname = ai-sync test",
+		"\temail = test@ai-sync.invalid",
+		"[init]",
+		"\tdefaultBranch = main",
+		"",
+	].join("\n"),
+);
+
 afterAll(() => {
 	fs.rmSync(sandboxHome, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 });
-
-if (process.env.GIT_CONFIG_COUNT === undefined) {
-	process.env.GIT_CONFIG_COUNT = "1";
-	process.env.GIT_CONFIG_KEY_0 = "init.defaultBranch";
-	process.env.GIT_CONFIG_VALUE_0 = "main";
-}
